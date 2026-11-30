@@ -60,6 +60,7 @@ final class Plugin {
 				'hidden_plugins' => array(),
 				'hidden_menu'    => array(),
 				'woo_features'   => array(),
+				Images::FIELD    => array(),
 			)
 		);
 	}
@@ -112,6 +113,7 @@ final class Plugin {
 		}
 
 		add_option( self::INSTALL_OPT, SPLET99_WOO_VERSION );
+		add_option( Images::FRESH_OPT, 1 );
 	}
 
 	// Updates don't fire the activation hook, so a shop updated from before 0.15.0 lands here.

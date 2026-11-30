@@ -153,6 +153,13 @@ final class Updater {
 			return $source;
 		}
 
+		// Checked before WordPress removes the installed copy: a broken package leaves the site on the old version.
+		$problem = self::package_problem( $source );
+
+		if ( $problem ) {
+			return new \WP_Error( 'splet99_bad_package', 'Paket posodobitve je nepopoln (' . $problem . '), posodobitev je preklicana.' );
+		}
+
 		$target = trailingslashit( $remote_source ) . dirname( self::$basename ) . '/';
 
 		if ( trailingslashit( $source ) === $target ) {
@@ -164,6 +171,34 @@ final class Updater {
 		}
 
 		return new \WP_Error( 'splet99_folder_rename', 'Mape posodobitve ni bilo mogoče preimenovati.' );
+	}
+
+	// The package must contain every file its manifest.json lists, byte for byte. Packages from before manifest.json are let through.
+	private static function package_problem( $source ) {
+		$dir  = trailingslashit( $source );
+		$main = basename( self::$basename );
+
+		if ( ! is_file( $dir . $main ) ) {
+			return 'ni ' . $main;
+		}
+
+		if ( ! is_file( $dir . 'manifest.json' ) ) {
+			return '';
+		}
+
+		$manifest = json_decode( (string) file_get_contents( $dir . 'manifest.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+
+		if ( ! is_array( $manifest ) || empty( $manifest['files'] ) || ! is_array( $manifest['files'] ) ) {
+			return 'manifest.json ni berljiv';
+		}
+
+		foreach ( $manifest['files'] as $rel => $hash ) {
+			if ( ! is_file( $dir . $rel ) || ! hash_equals( (string) $hash, (string) hash_file( 'sha256', $dir . $rel ) ) ) {
+				return $rel;
+			}
+		}
+
+		return '';
 	}
 
 	public static function clear_cache() {

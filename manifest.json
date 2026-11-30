@@ -1,0 +1,19 @@
+{
+ "files": {
+  "assets/login.css": "3f3db99592a1e0abc3524261b6480e0b75f2b72d4a993d4ab667931383dd3827",
+  "assets/splet99-logo.png": "b46437a75b1db80c39d949edd7159f895b38c85a784ff981b934bf0ffbcd73f7",
+  "includes/class-branding.php": "ae70cb14cf3968fbf6b8fb5080521cd679c9aecbcbc3a606d1808dada11a7935",
+  "includes/class-columns.php": "d9af71faacc6e9bedcb4110003083880a13aa1c67e6187212e4abbc5e40eadff",
+  "includes/class-free-shipping.php": "0e512ccd086b2795212f9e1d90bb0feb0fba685b1a68a7db34d98d9d6c70dc6b",
+  "includes/class-i18n.php": "6a559d582bc1761ce1fca4cd9579a227b7fcbf84862076d8cb9732e410a8dbcd",
+  "includes/class-images.php": "89528d92a448d0a7cfd80d65d4637bf47688444802e54c4b225e6ef28f3c8d4b",
+  "includes/class-lowest-price.php": "606542f3a0ae4f3d5c9a4fcaa4470e584ec9f13ddfa975a75788b77983df9941",
+  "includes/class-odstop.php": "cb0992eb9a87ef8744295f42ccbc92ad499495ca94ea8fc6539d528dfa4b8187",
+  "includes/class-plugin.php": "06e5823c8ef04a9ef96b2f4a4de3172a2a77ae0bba2bc56dce4679e9bdd1fe44",
+  "includes/class-settings.php": "ec6fe0e69545b42529e90ba8a1653ed47a838d3960e92c2397c99c23b2d4ed3e",
+  "includes/class-updater.php": "84df44a34a9ba48cb1d0facca998bfa7f99737373758356ea98ab1309705353f",
+  "includes/integrity.php": "7469334597fa532736e1e81b8b7e1f41c60c59d4a5690f6e0a07e8aa358c9cfe",
+  "splet99-woo.php": "c88fad4241a0bab31551800cf689403c1e8479c1395b4c4310f0aca7d9c8bb82"
+ },
+ "version": "0.15.4"
+}

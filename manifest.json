@@ -11,9 +11,9 @@
   "includes/class-odstop.php": "cb0992eb9a87ef8744295f42ccbc92ad499495ca94ea8fc6539d528dfa4b8187",
   "includes/class-plugin.php": "06e5823c8ef04a9ef96b2f4a4de3172a2a77ae0bba2bc56dce4679e9bdd1fe44",
   "includes/class-settings.php": "ec6fe0e69545b42529e90ba8a1653ed47a838d3960e92c2397c99c23b2d4ed3e",
-  "includes/class-updater.php": "84df44a34a9ba48cb1d0facca998bfa7f99737373758356ea98ab1309705353f",
+  "includes/class-updater.php": "297ecbc45aa58ed14d6bc7dd7c5011b5e3eb8ac0c9330f616ca6e7fc4640694c",
   "includes/integrity.php": "7469334597fa532736e1e81b8b7e1f41c60c59d4a5690f6e0a07e8aa358c9cfe",
-  "splet99-woo.php": "c88fad4241a0bab31551800cf689403c1e8479c1395b4c4310f0aca7d9c8bb82"
+  "splet99-woo.php": "2b48082f5b3c83bf230bdfa386a6183ebf470caf63e7e2f080b25c1b1905c18d"
  },
- "version": "0.15.4"
+ "version": "0.15.5"
 }

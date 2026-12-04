@@ -13,6 +13,7 @@ final class Updater {
 
 	private static $basename;
 	private static $version;
+	private static $was_active = null;
 
 	public static function init( $file, $version ) {
 		self::$basename = plugin_basename( $file );
@@ -22,6 +23,10 @@ final class Updater {
 		add_filter( 'plugins_api', array( __CLASS__, 'plugin_info' ), 20, 3 );
 		add_filter( 'upgrader_source_selection', array( __CLASS__, 'fix_folder_name' ), 10, 4 );
 		add_action( 'upgrader_process_complete', array( __CLASS__, 'clear_cache' ) );
+
+		// Before core's deactivate_plugin_before_upgrade (priority 10), after the files are in place.
+		add_filter( 'upgrader_pre_install', array( __CLASS__, 'remember_active' ), 9, 2 );
+		add_filter( 'upgrader_post_install', array( __CLASS__, 'restore_active' ), 10, 2 );
 
 		// Core's own wp_update_plugins runs on load-plugins.php at priority 10.
 		add_action( 'load-plugins.php', array( __CLASS__, 'owner_fresh_check_start' ), 1 );
@@ -199,6 +204,49 @@ final class Updater {
 		}
 
 		return '';
+	}
+
+	// A single-plugin update outside cron (Plugin_Upgrader::upgrade) deactivates the plugin and leaves reactivation to
+	// an iframe in the browser; when the update runs from code, nothing reactivates it. Remember the state and restore it.
+	public static function remember_active( $response, $hook_extra ) {
+		if ( empty( $hook_extra['plugin'] ) || self::$basename !== $hook_extra['plugin'] ) {
+			return $response;
+		}
+
+		if ( ! function_exists( 'is_plugin_active' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		if ( is_plugin_active_for_network( self::$basename ) ) {
+			self::$was_active = 'network';
+		} elseif ( is_plugin_active( self::$basename ) ) {
+			self::$was_active = 'site';
+		} else {
+			self::$was_active = null;
+		}
+
+		return $response;
+	}
+
+	// Silent: no activation hook runs, the same as core's own deactivation before the update. The main file is
+	// already loaded in this request, so include_once inside activate_plugin() runs nothing new.
+	public static function restore_active( $response, $hook_extra ) {
+		if ( is_wp_error( $response ) || empty( $hook_extra['plugin'] ) || self::$basename !== $hook_extra['plugin'] || ! self::$was_active ) {
+			return $response;
+		}
+
+		$network          = 'network' === self::$was_active;
+		self::$was_active = null;
+
+		if ( $network ? ! is_plugin_active_for_network( self::$basename ) : ! is_plugin_active( self::$basename ) ) {
+			$result = activate_plugin( self::$basename, '', $network, true );
+
+			if ( is_wp_error( $result ) ) {
+				error_log( 'Splet99 Woo: vtičnik po posodobitvi ni bil ponovno vklopljen: ' . $result->get_error_message() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+			}
+		}
+
+		return $response;
 	}
 
 	public static function clear_cache() {

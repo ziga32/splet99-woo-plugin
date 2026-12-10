@@ -152,6 +152,8 @@ final class Settings {
 				<?php
 				if ( 'images' === $tab ) {
 					Images::render();
+				} elseif ( in_array( $tab, array( 'plugins', 'menu', 'notifications' ), true ) && ! Plugin::visibility_ready() ) {
+					echo '<div class="notice notice-warning inline"><p>Datoteka <code>includes/class-visibility.php</code> manjka ali je poškodovana (verjetno jo je odstranil varnostni skener na strežniku), zato skrivanje ne deluje. Vtičnik sicer deluje normalno.</p></div>';
 				} elseif ( 'plugins' === $tab ) {
 					self::render_plugins( $settings );
 				} elseif ( 'menu' === $tab ) {
@@ -183,11 +185,11 @@ final class Settings {
 			<li>obvestila in napake v wp-adminu</li>
 			<li>PHP napake na strani</li>
 			<li>widgeti na nadzorni plošči in pozdravna plošča
-				<?php if ( Plugin::DASHBOARD_KEEP ) : ?>
-					(ostane: <code><?php echo esc_html( implode( ', ', Plugin::DASHBOARD_KEEP ) ); ?></code>)
+				<?php if ( Visibility::DASHBOARD_KEEP ) : ?>
+					(ostane: <code><?php echo esc_html( implode( ', ', Visibility::DASHBOARD_KEEP ) ); ?></code>)
 				<?php endif; ?>
 			</li>
-			<li>elementi v admin vrstici: <code><?php echo esc_html( implode( ', ', Plugin::ADMIN_BAR_HIDE ) ); ?></code></li>
+			<li>elementi v admin vrstici: <code><?php echo esc_html( implode( ', ', Visibility::ADMIN_BAR_HIDE ) ); ?></code></li>
 		</ul>
 
 		<h2>Uporabniki, ki vidijo vse</h2>
@@ -203,7 +205,7 @@ final class Settings {
 			<tbody>
 				<?php foreach ( $users as $user ) : ?>
 					<?php
-					if ( Plugin::OWNER === $user->user_login ) {
+					if ( Plugin::owner_id() === (int) $user->ID ) {
 						continue;
 					}
 					$field_id = 'splet99-user-' . $user->ID;
@@ -227,7 +229,7 @@ final class Settings {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 
-		$hidden = Plugin::hidden_plugins();
+		$hidden = Visibility::hidden_plugins();
 		$self   = Plugin::own_basename();
 		?>
 		<p>Označeni vtičniki so skriti s seznama Vtičniki za vse uporabnike razen <code><?php echo esc_html( Plugin::OWNER ); ?></code>. Še naprej delujejo in se posodabljajo.</p>
@@ -249,12 +251,12 @@ final class Settings {
 					?>
 					<tr>
 						<th scope="row" class="check-column">
-							<input type="checkbox" id="<?php echo esc_attr( $field_id ); ?>" name="hidden_plugins[]" value="<?php echo esc_attr( $file ); ?>" <?php checked( $is_self || in_array( $file, $hidden, true ) ); ?> <?php disabled( $is_self ); ?>>
+							<input type="checkbox" id="<?php echo esc_attr( $field_id ); ?>" name="hidden_plugins[]" value="<?php echo esc_attr( $file ); ?>" <?php checked( ! $is_self && in_array( $file, $hidden, true ) ); ?> <?php disabled( $is_self ); ?>>
 						</th>
 						<td>
 							<label for="<?php echo esc_attr( $field_id ); ?>"><strong><?php echo esc_html( $data['Name'] ); ?></strong></label>
 							<?php if ( $is_self ) : ?>
-								<br><em>vedno skrit</em>
+								<br><em>ostane viden, izklopiš ga lahko le ti</em>
 							<?php endif; ?>
 						</td>
 						<td><?php echo esc_html( $data['Version'] ); ?></td>
@@ -271,10 +273,10 @@ final class Settings {
 			return;
 		}
 		?>
-		<?php if ( Plugin::ghost_mode_on() ) : ?>
+		<?php if ( Visibility::ghost_mode_on() ) : ?>
 			<p><em>Privzeto ni označeno nič: Novamiro pred ostalimi administratorji skriva njen Ghost Mode. Po prvem shranjevanju velja tvoja izbira.</em></p>
 		<?php else : ?>
-			<p><em>Privzeto so označeni elementi, ki vsebujejo: <code><?php echo esc_html( implode( ', ', Plugin::DEFAULT_HIDDEN ) ); ?></code>. Po prvem shranjevanju velja tvoja izbira.</em></p>
+			<p><em>Privzeto so označeni elementi, ki vsebujejo: <code><?php echo esc_html( implode( ', ', Visibility::DEFAULT_HIDDEN ) ); ?></code>. Po prvem shranjevanju velja tvoja izbira.</em></p>
 		<?php endif; ?>
 		<?php
 	}
@@ -306,7 +308,7 @@ final class Settings {
 				?>
 				<li style="margin:10px 0 4px">
 					<label>
-						<input type="checkbox" name="hidden_menu[]" value="<?php echo esc_attr( $slug ); ?>" <?php checked( in_array( $slug, $hidden, true ) || ( $use_default && Plugin::matches_default( $slug . ' ' . $title ) ) ); ?>>
+						<input type="checkbox" name="hidden_menu[]" value="<?php echo esc_attr( $slug ); ?>" <?php checked( in_array( $slug, $hidden, true ) || ( $use_default && Visibility::matches_default( $slug . ' ' . $title ) ) ); ?>>
 						<strong><?php echo esc_html( $title ? $title : $slug ); ?></strong>
 					</label>
 
@@ -318,7 +320,7 @@ final class Settings {
 									continue;
 								}
 
-								$value     = $slug . Plugin::MENU_SEPARATOR . $sub[2];
+								$value     = $slug . Visibility::MENU_SEPARATOR . $sub[2];
 								$sub_title = self::menu_title( $sub[0] );
 								?>
 								<li style="margin:2px 0">

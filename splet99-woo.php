@@ -3,7 +3,7 @@
  * Plugin Name:          Splet99 Woo
  * Plugin URI:           https://github.com/ziga32/splet99-woo-plugin
  * Description:          Orodja Splet99 za spletne trgovine WooCommerce, ki jih vzdržujemo.
- * Version:              0.15.5
+ * Version:              0.15.6
  * Requires at least:    6.0
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -24,7 +24,7 @@ if ( defined( 'SPLET99_WOO_VERSION' ) ) {
 	return;
 }
 
-define( 'SPLET99_WOO_VERSION', '0.15.5' );
+define( 'SPLET99_WOO_VERSION', '0.15.6' );
 define( 'SPLET99_WOO_FILE', __FILE__ );
 define( 'SPLET99_WOO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SPLET99_WOO_URL', plugin_dir_url( __FILE__ ) );
@@ -69,7 +69,7 @@ $splet99_woo_boot = function () {
 		}
 	}
 
-	foreach ( array( array( 'Plugin', 'is_owner' ) ) as $method ) {
+	foreach ( array( array( 'Plugin', 'is_owner' ), array( 'Plugin', 'owner_id' ), array( 'Plugin', 'visibility_ready' ) ) as $method ) {
 		if ( ! method_exists( 'Splet99\\Woo\\' . $method[0], $method[1] ) ) {
 			throw new \RuntimeException( 'missing ' . $method[0] . '::' . $method[1] . '()' );
 		}
@@ -79,7 +79,39 @@ $splet99_woo_boot = function () {
 		register_activation_hook( SPLET99_WOO_FILE, array( \Splet99\Woo\Plugin::class, 'activate' ) );
 	}
 
+	// Optional: what non-owners don't see. If a malware scanner strips this file, only hiding stops.
+	$visibility = false;
+
+	try {
+		if ( is_readable( SPLET99_WOO_DIR . 'includes/class-visibility.php' ) && ! class_exists( 'Splet99\\Woo\\Visibility', false ) ) {
+			require_once SPLET99_WOO_DIR . 'includes/class-visibility.php';
+		}
+
+		$visibility = class_exists( 'Splet99\\Woo\\Visibility', false ) && method_exists( 'Splet99\\Woo\\Visibility', 'init' );
+	} catch ( \Throwable $e ) {
+		$visibility = false;
+	}
+
 	\Splet99\Woo\Plugin::init();
+
+	if ( $visibility ) {
+		\Splet99\Woo\Visibility::init();
+	} else {
+		if ( ! get_transient( 'splet99_woo_visibility_logged' ) ) {
+			set_transient( 'splet99_woo_visibility_logged', 1, DAY_IN_SECONDS );
+			error_log( 'Splet99 Woo ' . SPLET99_WOO_VERSION . ': includes/class-visibility.php is missing or damaged, hiding is off' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+		}
+
+		add_action(
+			'admin_notices',
+			function () {
+				if ( \Splet99\Woo\Plugin::is_owner() ) {
+					echo '<div class="notice notice-warning"><p><strong>Splet99 Woo:</strong> skrivanje ne deluje, ker datoteka <code>includes/class-visibility.php</code> manjka ali je poškodovana (verjetno jo je odstranil varnostni skener). Vse ostalo deluje.</p></div>';
+				}
+			}
+		);
+	}
+
 	\Splet99\Woo\Branding::init();
 	\Splet99\Woo\Updater::init( SPLET99_WOO_FILE, SPLET99_WOO_VERSION );
 	\Splet99\Woo\I18n::init();
